@@ -1,0 +1,81 @@
+{
+  "title": "Versatile Thermostat FloorPredict",
+  "config": {
+    "step": {
+      "thermostat": {
+        "title": "FloorPredict par thermostat",
+        "data": {
+          "target_vtherm_unique_id": "Thermostat cible"
+        }
+      },
+      "thermostat_settings": {
+        "title": "FloorPredict par thermostat",
+        "data": {
+          "floorpredict_power_w": "Puissance nominale de chauffe (W, 0 = puissance de l'appareil déclarée dans Versatile Thermostat)",
+          "floorpredict_room_area_m2": "Surface au sol de la pièce (m², facultatif) : toute la pièce, zones sans câble chauffant comprises ; vide si vous ne la connaissez pas",
+          "floorpredict_model_file": "Fichier du modèle 3R3C (nom dans config/vtherm_floorpredict/ ou chemin absolu ; vide = nom du thermostat en minuscules, ex. chauffage_chambre.json)",
+          "floorpredict_margin_c": "Marge de coupure au-dessus de la consigne",
+          "floorpredict_relight_delta_c": "Rallumage sous consigne moins",
+          "floorpredict_min_off_min": "Délai minimal entre deux impulsions",
+          "floorpredict_hard_cut_delta_c": "Coupure dure au-dessus de consigne plus",
+          "floorpredict_partial_pulse": "Dernier cycle fractionnaire (supprime le dépassement dû à la granularité de 15 min)",
+          "floorpredict_backup_mild_cut": "Sonde muette : pas de chauffe de secours en hors-gel par temps doux",
+          "floorpredict_backup_outdoor_min_c": "Sonde muette : seuil extérieur (pas de chauffe de secours à partir de ce seuil ; alerte de froid en dessous)",
+          "floorpredict_backup_outdoor_duration_h": "Sonde muette : durée au-dessus du seuil extérieur avant d'arrêter la chauffe de secours",
+          "floorpredict_backup_outdoor_max_age_h": "Sonde muette : âge maximal de la mesure extérieure",
+          "minimal_activation_delay": "Délai minimal d'activation",
+          "minimal_deactivation_delay": "Délai minimal de désactivation"
+        }
+      }
+    },
+    "error": {
+      "invalid_entity": "L'entité choisie n'est pas un Versatile Thermostat."
+    },
+    "abort": {
+      "already_configured": "Ce thermostat a déjà une configuration FloorPredict dédiée.",
+      "single_instance_allowed": "Déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Réglages FloorPredict",
+        "data": {
+          "floorpredict_power_w": "Puissance nominale de chauffe (W, 0 = puissance de l'appareil déclarée dans Versatile Thermostat)",
+          "floorpredict_room_area_m2": "Surface au sol de la pièce (m², facultatif) : toute la pièce, zones sans câble chauffant comprises ; vide si vous ne la connaissez pas",
+          "floorpredict_model_file": "Fichier du modèle 3R3C (nom dans config/vtherm_floorpredict/ ou chemin absolu ; vide = nom du thermostat en minuscules, ex. chauffage_chambre.json)",
+          "floorpredict_margin_c": "Marge de coupure au-dessus de la consigne",
+          "floorpredict_relight_delta_c": "Rallumage sous consigne moins",
+          "floorpredict_min_off_min": "Délai minimal entre deux impulsions",
+          "floorpredict_hard_cut_delta_c": "Coupure dure au-dessus de consigne plus",
+          "floorpredict_partial_pulse": "Dernier cycle fractionnaire (supprime le dépassement dû à la granularité de 15 min)",
+          "floorpredict_backup_mild_cut": "Sonde muette : pas de chauffe de secours en hors-gel par temps doux",
+          "floorpredict_backup_outdoor_min_c": "Sonde muette : seuil extérieur (pas de chauffe de secours à partir de ce seuil ; alerte de froid en dessous)",
+          "floorpredict_backup_outdoor_duration_h": "Sonde muette : durée au-dessus du seuil extérieur avant d'arrêter la chauffe de secours",
+          "floorpredict_backup_outdoor_max_age_h": "Sonde muette : âge maximal de la mesure extérieure",
+          "minimal_activation_delay": "Délai minimal d'activation",
+          "minimal_deactivation_delay": "Délai minimal de désactivation"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_floorpredict_target": {
+      "message": "Aucun thermostat ciblé n'utilise l'algorithme FloorPredict."
+    }
+  },
+  "services": {
+    "reset_floorpredict_state": {
+      "name": "Réinitialiser l'état FloorPredict",
+      "description": "Oublie l'état de l'observateur et la chronologie des impulsions (le fichier de modèle est conservé)."
+    },
+    "reload_floorpredict_model": {
+      "name": "Recharger le modèle FloorPredict",
+      "description": "Relit le fichier JSON du modèle 3R3C."
+    },
+    "reset_floorpredict_learning": {
+      "name": "Réinitialiser l'apprentissage FloorPredict",
+      "description": "Oublie les multiplicateurs appris et le tampon d'apprentissage (retour à l'a priori déclaré)."
+    }
+  }
+}

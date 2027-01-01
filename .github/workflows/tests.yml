@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install pytest
+      - run: python -m pytest -q
+      - run: python docs/equinox/build_custom_js.py --check
+
+  home-assistant:
+    # Home Assistant 2026.11.1, Versatile Thermostat 10.6.6, vtherm_api 0.14.1: the minimum versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install "pytest-homeassistant==2026.11.1" numpy scipy habluetooth==7.1.2 bleak==3.0.2
+      - run: sh scripts/fetch_test_deps.sh
+      - run: sh scripts/run_suites.sh
+        env:
+          FLOORPREDICT_PYTHON: python

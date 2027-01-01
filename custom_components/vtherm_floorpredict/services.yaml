@@ -1,0 +1,23 @@
+reset_floorpredict_state:
+  name: Reset FloorPredict state
+  description: Forget the observer state and the pulse timing of a FloorPredict thermostat (the model file is kept).
+  target:
+    entity:
+      integration: versatile_thermostat
+      domain: climate
+
+reload_floorpredict_model:
+  name: Reload FloorPredict model
+  description: Re-read the 3R3C model JSON file of a FloorPredict thermostat without restarting Home Assistant.
+  target:
+    entity:
+      integration: versatile_thermostat
+      domain: climate
+
+reset_floorpredict_learning:
+  name: Reset FloorPredict learning
+  description: Forget the learned multipliers, the learning buffer and the frozen forecasts of a FloorPredict thermostat (back to the declared prior). Logged; using it to obtain a result fails the autonomy test.
+  target:
+    entity:
+      integration: versatile_thermostat
+      domain: climate

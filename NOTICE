@@ -1,0 +1,23 @@
+FloorPredict for Versatile Thermostat
+Copyright 2026 J. Nilo
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes software derived from SmartPI for Versatile Thermostat
+(https://github.com/KipK/vtherm_smartpi), version 0.6.0, by KipK, licensed under
+the Apache License, Version 2.0.
+
+The Home Assistant layer of FloorPredict started as a fork of the SmartPI one. The
+following files of custom_components/vtherm_floorpredict/ derive from the files of
+the same name in SmartPI 0.6.0 (in custom_components/vtherm_smartpi/ or its
+smartpi/ subpackage) and have been modified for FloorPredict; each carries a notice
+at its top:
+
+  __init__.py, compatibility.py, config_flow.py, const.py, device_link.py,
+  factory.py, handler.py, hvac_mode.py, sensor.py, state_store.py
+
+Everything else (the floorpredict/ core, the other modules, the tests, the Equinox
+panel) was written for FloorPredict.
+
+FloorPredict is a plugin for Versatile Thermostat by Jean-Marc Collin
+(https://github.com/jmcollin78/versatile_thermostat) and contains no code of it.

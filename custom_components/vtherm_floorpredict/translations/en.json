@@ -1,0 +1,81 @@
+{
+  "title": "Versatile Thermostat FloorPredict",
+  "config": {
+    "step": {
+      "thermostat": {
+        "title": "FloorPredict per-thermostat",
+        "data": {
+          "target_vtherm_unique_id": "Target thermostat"
+        }
+      },
+      "thermostat_settings": {
+        "title": "FloorPredict per-thermostat",
+        "data": {
+          "floorpredict_power_w": "Nominal heating power (W, 0 = device power declared in Versatile Thermostat)",
+          "floorpredict_room_area_m2": "Floor area of the room (m², optional): the whole room, including zones without heating cable; leave empty if you do not know it",
+          "floorpredict_model_file": "3R3C model file (name in config/vtherm_floorpredict/ or absolute path; empty = thermostat name in lowercase, e.g. heating_bedroom.json)",
+          "floorpredict_margin_c": "Cut margin above setpoint",
+          "floorpredict_relight_delta_c": "Relight below setpoint minus",
+          "floorpredict_min_off_min": "Minimum delay between two pulses",
+          "floorpredict_hard_cut_delta_c": "Hard cut above setpoint plus",
+          "floorpredict_partial_pulse": "Fractional last cycle (removes the 15 min granularity overshoot)",
+          "floorpredict_backup_mild_cut": "Silent room sensor: no backup heating in frost by mild weather",
+          "floorpredict_backup_outdoor_min_c": "Silent room sensor: outdoor threshold (no backup heating at or above it; cold alert below it)",
+          "floorpredict_backup_outdoor_duration_h": "Silent room sensor: time spent at or above the outdoor threshold before stopping the backup heating",
+          "floorpredict_backup_outdoor_max_age_h": "Silent room sensor: maximum age of the outdoor reading",
+          "minimal_activation_delay": "Minimal activation delay",
+          "minimal_deactivation_delay": "Minimal deactivation delay"
+        }
+      }
+    },
+    "error": {
+      "invalid_entity": "The selected entity is not a Versatile Thermostat."
+    },
+    "abort": {
+      "already_configured": "This thermostat already has a dedicated FloorPredict configuration.",
+      "single_instance_allowed": "Already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "FloorPredict settings",
+        "data": {
+          "floorpredict_power_w": "Nominal heating power (W, 0 = device power declared in Versatile Thermostat)",
+          "floorpredict_room_area_m2": "Floor area of the room (m², optional): the whole room, including zones without heating cable; leave empty if you do not know it",
+          "floorpredict_model_file": "3R3C model file (name in config/vtherm_floorpredict/ or absolute path; empty = thermostat name in lowercase, e.g. heating_bedroom.json)",
+          "floorpredict_margin_c": "Cut margin above setpoint",
+          "floorpredict_relight_delta_c": "Relight below setpoint minus",
+          "floorpredict_min_off_min": "Minimum delay between two pulses",
+          "floorpredict_hard_cut_delta_c": "Hard cut above setpoint plus",
+          "floorpredict_partial_pulse": "Fractional last cycle (removes the 15 min granularity overshoot)",
+          "floorpredict_backup_mild_cut": "Silent room sensor: no backup heating in frost by mild weather",
+          "floorpredict_backup_outdoor_min_c": "Silent room sensor: outdoor threshold (no backup heating at or above it; cold alert below it)",
+          "floorpredict_backup_outdoor_duration_h": "Silent room sensor: time spent at or above the outdoor threshold before stopping the backup heating",
+          "floorpredict_backup_outdoor_max_age_h": "Silent room sensor: maximum age of the outdoor reading",
+          "minimal_activation_delay": "Minimal activation delay",
+          "minimal_deactivation_delay": "Minimal deactivation delay"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "no_floorpredict_target": {
+      "message": "No targeted thermostat uses the FloorPredict algorithm."
+    }
+  },
+  "services": {
+    "reset_floorpredict_state": {
+      "name": "Reset FloorPredict state",
+      "description": "Forget the observer state and pulse timing (model file kept)."
+    },
+    "reload_floorpredict_model": {
+      "name": "Reload FloorPredict model",
+      "description": "Re-read the 3R3C model JSON file."
+    },
+    "reset_floorpredict_learning": {
+      "name": "Reset FloorPredict learning",
+      "description": "Forget the learned multipliers and the learning buffer (back to the declared prior)."
+    }
+  }
+}
