@@ -33,8 +33,8 @@ the repository.
 
 ## Learning
 
-- A period with unknown power, a silent sensor, load shedding or an interrupted cycle is excluded, never
-  filled in.
+- A period with unknown power, a silent sensor, load shedding, an interrupted cycle or a rise that the floor
+  does not explain is excluded, never filled in.
 - A better forecast does not prove a better service: a candidate must pass both (`floorpredict/service.py`).
 - Learning is slow by design, and may never conclude in a room that is rarely heated. This is not a fault
   to fix by lowering the proof.
