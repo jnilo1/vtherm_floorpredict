@@ -80,15 +80,22 @@ partie.
 
 ## Installation
 
-1. Dans HACS (ou le Marketplace de Home Assistant), ajoutez ce dépôt comme dépôt personnalisé de
-   type *Intégration*, puis installez
-   **Versatile Thermostat FloorPredict**. Autre possibilité, à la main : copiez
-   `custom_components/vtherm_floorpredict` dans le dossier `custom_components` de votre configuration
-   Home Assistant.
-2. Redémarrez Home Assistant.
-3. *Paramètres → Appareils et services → Ajouter une intégration → Versatile Thermostat FloorPredict*.
+[![Ouvrir ce dépôt dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jnilo1&repository=vtherm_floorpredict&category=integration)
+
+Si [HACS](https://hacs.xyz) est installé, ce bouton ouvre la page de FloorPredict dans votre HACS : passez
+directement à l'étape 3. Sans le bouton :
+
+1. Dans HACS, ouvrez le menu aux trois points, en haut à droite, puis **Dépôts personnalisés**.
+2. Collez `https://github.com/jnilo1/vtherm_floorpredict`, choisissez le type **Intégration**, puis
+   cliquez sur **Ajouter**.
+3. Cherchez **Versatile Thermostat FloorPredict** dans HACS, ouvrez-le et cliquez sur **Télécharger**.
+4. Redémarrez Home Assistant.
+5. *Paramètres → Appareils et services → Ajouter une intégration → Versatile Thermostat FloorPredict*.
    Cette première entrée, « FloorPredict defaults », porte les réglages communs à tous vos thermostats
    FloorPredict.
+
+*Sans HACS* : copiez `custom_components/vtherm_floorpredict` dans le dossier `custom_components` de votre
+configuration Home Assistant, puis reprenez à l'étape 4.
 
 ## Passer une pièce sous FloorPredict
 
