@@ -58,7 +58,7 @@ python -m pytest -q                         # core; Home Assistant tests are ski
 python -m pytest -q tests/test_controller.py
 sh scripts/fetch_test_deps.sh               # test copies of VTherm and vtherm_api, once
 sh scripts/run_suites.sh                    # Home Assistant suite, then contract with the real VTherm
-python docs/equinox/build_custom_js.py      # after a change of version
+python docs/equinox/build_custom_js.py      # after a change of the panel
 ```
 
 ## Keeping these files useful

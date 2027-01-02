@@ -24,12 +24,13 @@ is normal.
 
 ## Opening the panels
 
-In the menu of the Equinox card (the three dots), choose **Regulation**. Three panels appear:
-[Now](#now), [24 hours](#24-hours) and [Health](#health).
+In the menu of the Equinox card (the three dots), choose **Regulation**. The FloorPredict panel is part of
+Equinox from version 0.5.8.
 
-The **Show diagnostics** button, at the bottom of "Health", adds four more technical ones:
-[Learning](#learning), [Model states](#model-states), [Forecasts](#forecasts) and
-[Model and actions](#model-and-actions). You can do without them entirely.
+Start with the first three: [Now](#now), [24 hours](#24-hours) and [Health](#health).
+
+The next four are more technical: [Learning](#learning), [Model states](#model-states),
+[Forecasts](#forecasts) and [Model and actions](#model-and-actions). You can do without them entirely.
 
 **The colours:** green, all is well; blue, some information; grey, nothing special; orange, worth a look;
 red, something is missing. Two dashes (`--`) mean "no value for now".
@@ -164,7 +165,6 @@ do, and the room is heated normally in the meantime**, whatever the status shown
 | **Reason** | The detailed explanation of the learning status, in technical terms. In the picture: the trial has not done better than the previous settings so far, and it will be dropped if it does not. |
 | **Model source** | Where the settings in use come from. `prior:…`: starting settings. `learned:provisional`: adjustment on trial. `learned:validated`: adjustment kept. `learned:rolled back`: back to the previous settings. `file:…`: a file you provided. |
 | **Last adaptation** | The date of the last adjustment put on trial. `--` if there has been none yet. |
-| **Show diagnostics** / **Hide diagnostics** | Adds or removes the four technical panels, on all your cards at once. The heating does not change. |
 
 ---
 

@@ -75,8 +75,8 @@ de pièce qui émet au moins toutes les 30 minutes est recommandée.
 
 **Facultatif : la carte Equinox.** FloorPredict fonctionne sans elle et ne l'installe pas. Si vous voulez
 le panneau « Régulation » décrit dans [Diagnostic](#diagnostic), installez vous-même la carte
-[Equinox](https://github.com/KipK/equinox), puis le panneau FloorPredict comme expliqué dans
-[docs/equinox](docs/equinox/README-fr.md).
+[Equinox](https://github.com/KipK/equinox), version 0.5.8 ou plus récente : le panneau FloorPredict en fait
+partie.
 
 ## Installation
 
@@ -218,11 +218,10 @@ Ses attributs portent les températures estimées, le pic prévu, la raison de l
 prochain événement attendu, les impulsions de chauffe des dernières 24 heures et l'état de
 l'adaptation. Ils sont enregistrés par le recorder.
 
-Pour lire ces valeurs confortablement, un panneau facultatif pour la carte
-[Equinox](https://github.com/KipK/equinox) est fourni. Ni la carte ni le panneau ne sont installés
-avec FloorPredict : la carte s'installe à part, et le panneau tient en un fichier à copier et une ligne à
-ajouter à chaque carte. Voir [docs/equinox](docs/equinox/README-fr.md) pour
-l'installer, et [Comprendre les panneaux](docs/equinox/panel-fr.md) pour une image de chaque panneau et
+Pour lire ces valeurs confortablement, la carte facultative
+[Equinox](https://github.com/KipK/equinox) contient un panneau FloorPredict à partir de sa version 0.5.8.
+Elle s'installe à part ; le panneau s'affiche ensuite tout seul. Voir
+[docs/equinox](docs/equinox/README-fr.md), et [Comprendre les panneaux](docs/equinox/panel-fr.md) pour une image de chaque panneau et
 l'explication de chaque champ.
 
 ### Si la sonde de la pièce n'émet plus

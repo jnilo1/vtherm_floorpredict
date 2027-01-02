@@ -72,8 +72,8 @@ least every 30 minutes is recommended.
 
 **Optional: the Equinox card.** FloorPredict works without it and does not install it. If you want the
 readable « Regulation » panel described in [Diagnostics](#diagnostics), install the
-[Equinox](https://github.com/KipK/equinox) card yourself, then the FloorPredict panel as explained in
-[docs/equinox](docs/equinox/README.md).
+[Equinox](https://github.com/KipK/equinox) card yourself, version 0.5.8 or later: the FloorPredict panel is
+part of it.
 
 ## Installation
 
@@ -206,11 +206,10 @@ Its attributes hold the estimated temperatures, the predicted peak, the reason o
 decision, the next expected event, the heating pulses of the last 24 hours and the state of the
 adaptation. They are recorded by the recorder.
 
-For a readable view of these values, an optional panel for the
-[Equinox](https://github.com/KipK/equinox) card is provided. Neither the card nor the panel is
-installed with FloorPredict: the card is installed separately, and the panel is one file to copy and one
-line to add to each card. See [docs/equinox](docs/equinox/README.md) to install it,
-and [Understanding the panels](docs/equinox/panel.md) for a picture of each panel and the explanation of every
+For a readable view of these values, the optional
+[Equinox](https://github.com/KipK/equinox) card contains a FloorPredict panel from its version 0.5.8. It is
+installed separately; the panel then shows by itself. See [docs/equinox](docs/equinox/README.md), and
+[Understanding the panels](docs/equinox/panel.md) for a picture of each panel and the explanation of every
 field.
 
 ### If the room sensor stops reporting

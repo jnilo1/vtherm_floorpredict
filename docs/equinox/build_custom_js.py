@@ -1,19 +1,14 @@
-"""Build ``floorpredict.custom.js``, the FloorPredict regulation dashboard for Equinox.
+"""Build ``floorpredict.json``, the FloorPredict regulation dashboard of Equinox.
 
-Equinox (KipK/equinox) loads ``/local/equinox/dash/custom.js`` when the card
-has ``additional_dashboards: custom``. The dashboard format is declarative
-(schema_version 1, see Equinox ``docs/regulation-dashboard.md``); it is built
-here with small helpers so that the conditions and the fr/en texts stay
-consistent, then embedded as JSON in the JavaScript module.
+Equinox (KipK/equinox) bundles this file as the built-in dashboard of the
+``floorpredict`` algorithm (``src/data/dashboards/regulation/floorpredict.json``).
+The format is declarative (schema_version 1, see Equinox
+``docs/regulation-dashboard.md``); it is built here with small helpers so that
+the conditions and the fr/en texts stay consistent and tested against the
+diagnostics. A change reaches the users with an Equinox release: send it there
+with ``--builtin``.
 
-Standard / debug: Equinox has no condition on a section and no source for an
-arbitrary entity, but its dialog reads ``dashboard.sections`` at every render.
-The module therefore exposes ``sections`` as a getter that returns the debug
-sections only while ``input_boolean.floorpredict_debug`` is ``on`` (read from the
-``hass`` object of the Home Assistant frontend). Items carry an optional
-``floorpredict_view`` marker ("standard" or "debug") filtered the same way.
-
-Usage: python docs/equinox/build_custom_js.py [--check]
+Usage: python docs/equinox/build_custom_js.py [--check | --builtin FILE]
 """
 from __future__ import annotations
 
@@ -23,14 +18,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OUTPUT = HERE / "floorpredict.custom.js"
-MANIFEST = HERE.parent.parent / "custom_components" / "vtherm_floorpredict" / "manifest.json"
-# The version of the build is only written in the header of the module; the panel shows the
-# ``plugin_version`` published by the plugin that drives the room.
-PLUGIN_VERSION = json.loads(MANIFEST.read_text())["version"]
-DEBUG_ENTITY = "input_boolean.floorpredict_debug"
-BEGIN = "/* FLOORPREDICT-DASHBOARD-JSON-BEGIN */"
-END = "/* FLOORPREDICT-DASHBOARD-JSON-END */"
+OUTPUT = HERE / "floorpredict.json"
 
 FR: dict[str, str] = {}
 EN: dict[str, str] = {}
@@ -432,22 +420,12 @@ def section_health() -> dict:
             note("health.note",
                  "Beaucoup de sondes n'envoient rien tant que la température ne change pas. Valeur de température : âge de la dernière valeur différente ; communication de la sonde : dernier message reçu (avec l'option « last seen » de VTherm, chaque message compte) ; une date de valeur inconnue suspend l'apprentissage. Un écart inhabituel entre le modèle et la mesure peut venir du soleil, d'une présence, d'une fenêtre ou du modèle lui-même. Apprentissage : au moins une prévision à 1 h comparée à la mesure ; après une adaptation ou une réinitialisation, le compte repart de zéro et le voyant reste orange environ 1 h 30.",
                  "Many sensors send nothing while the temperature does not change. Temperature value: age of the last different value; sensor communication: latest message received (with VTherm's last seen option, every message counts); an unknown value date suspends the learning. An unusual gap between model and reading may come from sun, occupancy, a window or the model itself. Learning: at least one 1 h forecast compared with the reading; after an adaptation or a reset the count restarts from zero and the light stays orange for about 1 h 30."),
-            action("debug-on", "actions.debug_on", "Afficher le diagnostic", "Show diagnostics", "mdi:bug-outline",
-                   "input_boolean.turn_on", DEBUG_ENTITY,
-                   "Afficher les sections de diagnostic (apprentissage, états du modèle, prévisions, paramètres) ?",
-                   "Show the diagnostic sections (learning, model states, forecasts, parameters)?",
-                   floorpredict_view="standard"),
-            action("debug-off", "actions.debug_off", "Masquer le diagnostic", "Hide diagnostics", "mdi:eye-off-outline",
-                   "input_boolean.turn_off", DEBUG_ENTITY,
-                   "Revenir à l'affichage standard (trois sections) ?",
-                   "Back to the standard view (three sections)?",
-                   floorpredict_view="debug"),
         ],
     }
 
 
 def section_learning() -> dict:
-    """Learning details (debug view). The minimal display (status, reason, model
+    """Learning details. The minimal display (status, reason, model
     source, last adaptation) is in Health, the current mode in Now."""
     return {
         "id": "learning",
@@ -624,10 +602,9 @@ def build() -> dict:
     EN.clear()
     # Equinox already prefixes the dialog title with "Régulation - "
     title = t("dashboard.title", "FloorPredict", "FloorPredict")
-    standard = [section_now(), section_day(), section_health()]
-    debug = [section_learning(), section_model_states(), section_forecasts(), section_model()]
-    for s in debug:
-        s["floorpredict_view"] = "debug"
+    # built first: the sections register the translations
+    sections = [section_now(), section_day(), section_health(), section_learning(),
+                section_model_states(), section_forecasts(), section_model()]
     return {
         "schema_version": 1,
         "kind": "regulation-dashboard",
@@ -635,110 +612,19 @@ def build() -> dict:
         "title_key": title,
         "title": "FloorPredict",
         "translations": {"fr": dict(FR), "en": dict(EN)},
-        "sections": standard + debug,
+        "sections": sections,
     }
 
 
-def build_builtin() -> dict:
-    """The same dashboard as a built-in of Equinox (``src/data/dashboards/regulation/floorpredict.json``).
-
-    A built-in is plain JSON: no switch between two views, every section is listed."""
-    board = build()
-
-    def plain(value):
-        if isinstance(value, list):
-            return [plain(v) for v in value if not (isinstance(v, dict) and v.get("type") == "action" and "floorpredict_view" in v)]
-        if isinstance(value, dict):
-            return {k: plain(v) for k, v in value.items() if k != "floorpredict_view"}
-        return value
-
-    def keys(value):
-        if isinstance(value, dict):
-            for k, v in value.items():
-                if k.endswith("_key") and isinstance(v, str):
-                    yield v
-                yield from keys(v)
-        elif isinstance(value, list):
-            for v in value:
-                yield from keys(v)
-
-    sections = plain(board["sections"])
-    used = {board["title_key"], *keys(sections)}
-    board["sections"] = sections
-    board["translations"] = {lang: {k: v for k, v in texts.items() if k in used} for lang, texts in board["translations"].items()}
-    return board
-
-
-JS_TEMPLATE = """\
-// FloorPredict regulation dashboard for the Equinox card (KipK/equinox), schema_version 1.
-// GENERATED by docs/equinox/build_custom_js.py from the vtherm_floorpredict repository: do not edit by hand.
-// Install: copy to /config/www/equinox/dash/custom.js, card option `additional_dashboards: custom`.
-// Standard view: Now, 24 hours, Health. Debug view (input_boolean `{debug_entity}` on): four more sections.
-// Built for FloorPredict {plugin_version} (diagnostics fields since 0.3.2).
-
-const DEBUG_ENTITY = "{debug_entity}";
-
-const DASHBOARD = {begin}
-{json}
-{end};
-
-function debugEnabled() {{
-  try {{
-    const hass = document.querySelector("home-assistant")?.hass;
-    return hass?.states?.[DEBUG_ENTITY]?.state === "on";
-  }} catch (_err) {{
-    return false;
-  }}
-}}
-
-// Keep the items of a view: those without a `floorpredict_view` marker or with this one.
-function forView(value, view) {{
-  if (Array.isArray(value)) {{
-    return value
-      .filter((entry) => !entry || typeof entry !== "object" || !entry.floorpredict_view || entry.floorpredict_view === view)
-      .map((entry) => forView(entry, view));
-  }}
-  if (value && typeof value === "object") {{
-    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, forView(child, view)]));
-  }}
-  return value;
-}}
-
-const STANDARD_SECTIONS = forView(DASHBOARD.sections, "standard");
-const DEBUG_SECTIONS = forView(DASHBOARD.sections, "debug");
-
-// Equinox reads `sections` at every render of the dialog: the getter follows the switch live.
-const dashboard = {{
-  ...DASHBOARD,
-  get sections() {{
-    return debugEnabled() ? DEBUG_SECTIONS : STANDARD_SECTIONS;
-  }}
-}};
-
-export default dashboard;
-"""
-
-
 def render() -> str:
-    body = json.dumps(build(), ensure_ascii=False, indent=2)
-    return JS_TEMPLATE.format(debug_entity=DEBUG_ENTITY, begin=BEGIN, end=END, json=body, plugin_version=PLUGIN_VERSION)
-
-
-def extract_json(js: str) -> dict:
-    """The dashboard object embedded in a generated custom.js."""
-    start = js.index(BEGIN) + len(BEGIN)
-    return json.loads(js[start:js.index(END)])
+    return json.dumps(build(), ensure_ascii=False, indent=2) + "\n"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--check", action="store_true", help="fail if floorpredict.custom.js is not up to date")
-    parser.add_argument("--builtin", metavar="FILE", type=Path, help="write the JSON of the built-in Equinox dashboard to FILE and stop")
+    parser.add_argument("--check", action="store_true", help="fail if floorpredict.json is not up to date")
+    parser.add_argument("--builtin", metavar="FILE", type=Path, help="write to FILE, in a clone of Equinox, instead")
     args = parser.parse_args()
-    if args.builtin:
-        args.builtin.write_text(json.dumps(build_builtin(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"wrote {args.builtin}")
-        return 0
     content = render()
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.exists() else ""
@@ -747,8 +633,9 @@ def main() -> int:
             return 1
         print(f"{OUTPUT.name} up to date")
         return 0
-    OUTPUT.write_text(content, encoding="utf-8")
-    print(f"wrote {OUTPUT} ({len(content)} bytes)")
+    output = args.builtin or OUTPUT
+    output.write_text(content, encoding="utf-8")
+    print(f"wrote {output}")
     return 0
 
 

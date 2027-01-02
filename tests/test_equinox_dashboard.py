@@ -1,4 +1,4 @@
-"""The Equinox dashboard (docs/equinox/floorpredict.custom.js) against FloorPredict diagnostics.
+"""The Equinox dashboard (docs/equinox/floorpredict.json) against FloorPredict diagnostics.
 
 Equinox's own renderer test needs Node 24 and its npm dependencies; this test
 re-implements, from Equinox's sources (loader validation, path reading and the
@@ -10,8 +10,6 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -22,7 +20,7 @@ from floorpredict.learning import LearningConfig
 from floorpredict.model import LEGACY_PRIOR_PARAMS, LEGACY_PRIOR_POWER_W, IDX_AIR, DiscreteModel, FloorModelParams
 
 ROOT = Path(__file__).resolve().parent.parent
-JS = ROOT / "docs" / "equinox" / "floorpredict.custom.js"
+PANEL = ROOT / "docs" / "equinox" / "floorpredict.json"
 _spec = importlib.util.spec_from_file_location("build_custom_js", ROOT / "docs" / "equinox" / "build_custom_js.py")
 builder = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(builder)
@@ -34,7 +32,7 @@ CLIMATE_ATTRS = {"temperature", "current_temperature", "power_percent"}  # recor
 
 
 def dashboard() -> dict:
-    return builder.extract_json(JS.read_text(encoding="utf-8"))
+    return json.loads(PANEL.read_text(encoding="utf-8"))
 
 
 def walk(value):
@@ -45,16 +43,6 @@ def walk(value):
     elif isinstance(value, list):
         for child in value:
             yield from walk(child)
-
-
-def for_view(value, view):
-    """Python twin of forView() in the generated module."""
-    if isinstance(value, list):
-        return [for_view(v, view) for v in value
-                if not isinstance(v, dict) or not v.get("floorpredict_view") or v["floorpredict_view"] == view]
-    if isinstance(value, dict):
-        return {k: for_view(v, view) for k, v in value.items()}
-    return value
 
 
 # -- Equinox semantics (eq-regulation-renderer.ts, regulation-dashboard-values.ts) --
@@ -235,23 +223,18 @@ EXPECTED_HERO = {
 # -- tests ---------------------------------------------------------------------
 
 def test_generated_file_is_up_to_date():
-    assert JS.read_text(encoding="utf-8") == builder.render(), "run python docs/equinox/build_custom_js.py"
+    assert PANEL.read_text(encoding="utf-8") == builder.render(), "run python docs/equinox/build_custom_js.py"
 
 
 def test_structure_passes_the_equinox_loader_rules():
     d = dashboard()
     assert d["schema_version"] == 1 and d["kind"] == "regulation-dashboard"
-    for view in ("standard", "debug"):
-        sections = for_view(d["sections"], view)
-        assert sections
-        ids = [s["id"] for s in sections]
-        assert len(ids) == len(set(ids)) and all(re.fullmatch(r"[a-z0-9_-]+", i) for i in ids)
-        for node in walk(sections):
-            if "type" in node and "items" not in node or node.get("type") == "layout_grid":
-                assert node["type"] in ITEM_TYPES, node
-    assert [s["id"] for s in for_view(d["sections"], "standard")] == ["now", "day", "health"]
-    assert [s["id"] for s in for_view(d["sections"], "debug")] == [
-        "now", "day", "health", "learning", "model_states", "forecasts", "model"]
+    sections = d["sections"]
+    assert all(re.fullmatch(r"[a-z0-9_-]+", s["id"]) for s in sections)
+    for node in walk(sections):
+        if "type" in node and "items" not in node or node.get("type") == "layout_grid":
+            assert node["type"] in ITEM_TYPES, node
+    assert [s["id"] for s in sections] == ["now", "day", "health", "learning", "model_states", "forecasts", "model"]
 
 
 def test_translations_are_complete_and_used():
@@ -306,7 +289,7 @@ def test_history_series_read_top_level_numeric_attributes():
 
 @pytest.mark.parametrize("name", sorted(EXPECTED_HERO))
 def test_exactly_one_hero_describes_each_situation(name):
-    now = for_view(dashboard()["sections"], "standard")[0]
+    now = dashboard()["sections"][0]
     state = "no_model" if name == "fallback" else "predictive"
     ents = entities_for(SCENARIOS[name], state=state)
     shown = [i["title_key"] for i in now["items"] if i["type"] == "hero_status" and visible(i, ents)]
@@ -314,14 +297,14 @@ def test_exactly_one_hero_describes_each_situation(name):
 
 
 def test_unavailable_diagnostics_hero():
-    now = for_view(dashboard()["sections"], "standard")[0]
+    now = dashboard()["sections"][0]
     ents = entities_for(None)
     shown = [i["title_key"] for i in now["items"] if i["type"] == "hero_status" and visible(i, ents)]
     assert shown == ["now.hero.unavailable.title"]
 
 
 def test_next_event_labels_follow_the_kind():
-    now = for_view(dashboard()["sections"], "standard")[0]
+    now = dashboard()["sections"][0]
     grid = next(i for i in now["items"] if i["type"] == "metric_grid" and any(
         m["path"] == "next_event/at_iso" for m in i["metrics"]))
     for name, label in (("heating_cut", "now.next.cut_target"), ("rising", "now.next.peak"), ("relight", "now.next.threshold")):
@@ -335,7 +318,7 @@ def test_next_event_labels_follow_the_kind():
 
 
 def test_health_statuses_ranges():
-    health = for_view(dashboard()["sections"], "standard")[2]
+    health = dashboard()["sections"][2]
     statuses = {s["path"]: s for s in walk(health) if s.get("type") == "status"}
 
     def pick(status, value):
@@ -364,67 +347,35 @@ def test_health_statuses_ranges():
     assert pick(learning, 40) == "health.learning.ok"
 
 
-def test_no_kwh_and_no_repeated_value_in_a_view():
+def test_no_kwh_and_no_repeated_value():
     """No kWh shown alone (losses and stored energy go with it),
-    and a diagnostic value appears once per view, except the measured air (Now, and next to the
+    and a diagnostic value appears once, except the measured air (Now, and next to the
     estimated air in Model states; the next-event temperature has three labels shown one at a time)."""
     d = dashboard()
     assert "kwh" not in json.dumps(d["sections"]).lower()
-    for view in ("standard", "debug"):
-        seen: dict[str, int] = {}
-        for node in walk(for_view(d["sections"], view)):
-            if node.get("source") == "diagnostic" and node.get("path") and "label_key" in node and node.get("type") != "status":
-                seen[node["path"]] = seen.get(node["path"], 0) + 1
-        repeated = {p for p, n in seen.items() if n > 1}
-        assert repeated <= {"inputs/current", "next_event/temp_c", "plugin_version"}, repeated
+    seen: dict[str, int] = {}
+    for node in walk(d["sections"]):
+        if node.get("source") == "diagnostic" and node.get("path") and "label_key" in node and node.get("type") != "status":
+            seen[node["path"]] = seen.get(node["path"], 0) + 1
+    repeated = {p for p, n in seen.items() if n > 1}
+    assert repeated <= {"inputs/current", "next_event/temp_c", "plugin_version"}, repeated
 
 
-def test_actions_are_confirmed_and_target_the_right_entities():
-    d = dashboard()
-    by_view = {v: [a for a in walk(for_view(d["sections"], v)) if a.get("type") == "action"] for v in ("standard", "debug")}
-    assert [a["service"] for a in by_view["standard"]] == ["input_boolean.turn_on"]
-    assert [a["service"] for a in by_view["debug"]] == [
-        "input_boolean.turn_off", "vtherm_floorpredict.reset_floorpredict_learning", "vtherm_floorpredict.reload_floorpredict_model", "vtherm_floorpredict.reset_floorpredict_state"]
-    # the diagnostic view is switched on and off from Health only
-    for view, service in (("standard", "input_boolean.turn_on"), ("debug", "input_boolean.turn_off")):
-        health = [s for s in for_view(d["sections"], view) if s["id"] == "health"][0]
-        assert [a["service"] for a in walk(health) if a.get("type") == "action"] == [service]
+def test_actions_are_confirmed_and_target_the_thermostat():
+    actions = [a for a in walk(dashboard()["sections"]) if a.get("type") == "action"]
+    assert [a["service"] for a in actions] == [
+        "vtherm_floorpredict.reset_floorpredict_learning", "vtherm_floorpredict.reload_floorpredict_model", "vtherm_floorpredict.reset_floorpredict_state"]
     services = (ROOT / "custom_components" / "vtherm_floorpredict" / "services.yaml").read_text(encoding="utf-8")
-    for a in by_view["debug"] + by_view["standard"]:
-        assert a["confirmation"]["enabled"] is True and re.fullmatch(r"[a-z0-9_]+\.[a-z0-9_]+", a["service"])
-        if a["service"].startswith("vtherm_floorpredict."):
-            assert a["target"] == {"entity_id": "$climate_entity"}
-            assert f"\n{a['service'].split('.')[1]}:" in "\n" + services
-        else:
-            assert a["target"] == {"entity_id": builder.DEBUG_ENTITY}
-
-
-@pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
-def test_module_getter_switches_views(tmp_path):
-    """The generated ES module: sections follow input_boolean.floorpredict_debug live."""
-    mod = tmp_path / "custom.mjs"
-    mod.write_text(JS.read_text(encoding="utf-8"), encoding="utf-8")
-    script = (
-        "let state = 'off';"
-        "globalThis.document = { querySelector: () => ({ hass: { states: { 'input_boolean.floorpredict_debug': { state } } } }) };"
-        f"const d = (await import({json.dumps(mod.as_uri())})).default;"
-        "const out = { kind: d.kind, off: d.sections.map((s) => s.id) };"
-        "state = 'on'; out.on = d.sections.map((s) => s.id);"
-        "globalThis.document = { querySelector: () => null }; out.nohass = d.sections.length;"
-        "console.log(JSON.stringify(out));"
-    )
-    res = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, timeout=30, check=True)
-    out = json.loads(res.stdout)
-    assert out["kind"] == "regulation-dashboard"
-    assert out["off"] == ["now", "day", "health"]
-    assert out["on"] == ["now", "day", "health", "learning", "model_states", "forecasts", "model"]
-    assert out["nohass"] == 3
+    for a in actions:
+        assert a["confirmation"]["enabled"] is True
+        assert a["target"] == {"entity_id": "$climate_entity"}
+        assert f"\n{a['service'].split('.')[1]}:" in "\n" + services
 
 
 def test_forecast_without_a_due_time_says_so():
     """No relight within 12 h (or no cut within 8 h) is not shown as
     "Relight" with an empty time; the threshold stays."""
-    now = for_view(dashboard()["sections"], "standard")[0]
+    now = dashboard()["sections"][0]
     statuses = [s for s in walk(now) if s.get("type") == "status" and s.get("path") == "next_event/kind"]
     grid = next(i for i in now["items"] if i["type"] == "metric_grid" and any(
         m["path"] == "next_event/at_iso" for m in i["metrics"]))
@@ -445,7 +396,7 @@ def test_forecast_without_a_due_time_says_so():
 
 def test_next_event_status_hidden_without_a_published_forecast():
     """0.3.1 publishes no next_event: "Prochain événement : Aucun" would be wrong (seen on 04/11)."""
-    now = for_view(dashboard()["sections"], "standard")[0]
+    now = dashboard()["sections"][0]
     status = next(s for s in walk(now) if s.get("type") == "status" and s.get("path") == "next_event/kind")
     assert not visible(status, entities_for(SCENARIOS["heating_031"]))
     assert not visible(status, entities_for(SCENARIOS["fallback"], state="no_model"))
@@ -454,7 +405,7 @@ def test_next_event_status_hidden_without_a_published_forecast():
 
 def test_now_names_the_plugin_and_its_running_version():
     """On a phone the dialog title is the section's, never the plugin's."""
-    now = for_view(dashboard()["sections"], "standard")[0]
+    now = dashboard()["sections"][0]
     tiles = [s for s in now["items"] if s["type"] == "value" and s["path"] == "plugin_version"]
     fr = dashboard()["translations"]["fr"]
     assert [fr[s["label_key"]] for s in tiles] == ["FloorPredict"]
@@ -491,14 +442,3 @@ def test_the_guide_explains_every_field(lang, guide):
     assert not missing, missing
     pictures = re.findall(r"\]\((images/[^)]+)\)", page)
     assert len(pictures) == 8 and all(p.endswith(f"-{lang}.png") and (ROOT / "docs" / "equinox" / p).is_file() for p in pictures)
-
-
-def test_builtin_dashboard_is_plain_json():
-    """The built-in version for Equinox lists every section, without the switch of the custom file."""
-    board = builder.build_builtin()
-    assert [s["id"] for s in board["sections"]] == [s["id"] for s in dashboard()["sections"]]
-    text = json.dumps(board, ensure_ascii=False)
-    assert "floorpredict_view" not in text and "input_boolean" not in text
-    used = {board["title_key"]} | {v for n in walk(board["sections"]) for k, v in n.items() if k.endswith("_key") and isinstance(v, str)}
-    for texts in board["translations"].values():
-        assert set(texts) == used

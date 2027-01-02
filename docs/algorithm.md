@@ -2,7 +2,7 @@
 
 [Version française](algorithm-fr.md)
 
-This document describes the algorithm of version 1.0.0 of FloorPredict
+This document describes the algorithm of version 1.0.1 of FloorPredict
 (`custom_components/vtherm_floorpredict/floorpredict/`). Anyone curious about how it works is welcome to read it. The user guide
 is the [README](../README.md).
 

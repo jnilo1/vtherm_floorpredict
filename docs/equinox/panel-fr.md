@@ -24,12 +24,14 @@ normal.
 
 ## Ouvrir les panneaux
 
-Dans le menu de la carte Equinox (les trois points), choisissez **Régulation**. Trois panneaux s'affichent :
-[Maintenant](#maintenant), [24 heures](#24-heures) et [Santé](#santé).
+Dans le menu de la carte Equinox (les trois points), choisissez **Régulation**. Le panneau FloorPredict fait
+partie d'Equinox à partir de la version 0.5.8.
 
-Le bouton **Afficher le diagnostic**, en bas de « Santé », en ajoute quatre autres, plus techniques :
-[Apprentissage](#apprentissage), [États du modèle](#états-du-modèle), [Prévisions](#prévisions) et
-[Modèle et actions](#modèle-et-actions). Vous pouvez vous en passer entièrement.
+Commencez par les trois premiers : [Maintenant](#maintenant), [24 heures](#24-heures) et [Santé](#santé).
+
+Les quatre suivants sont plus techniques : [Apprentissage](#apprentissage),
+[États du modèle](#états-du-modèle), [Prévisions](#prévisions) et [Modèle et actions](#modèle-et-actions).
+Vous pouvez vous en passer entièrement.
 
 **Les couleurs :** vert, tout va bien ; bleu, une information ; gris, rien de particulier ; orange, à
 regarder ; rouge, il manque quelque chose. Deux tirets (`--`) veulent dire « pas de valeur pour
@@ -165,7 +167,6 @@ rien à faire, et la pièce est chauffée normalement pendant ce temps**, quel q
 | **Raison** | L'explication détaillée de l'état de l'apprentissage, en termes techniques. Sur l'image : l'essai n'a pas encore fait mieux que les réglages précédents, et il sera abandonné s'il n'y parvient pas. |
 | **Source du modèle** | L'origine des réglages utilisés. `prior:…` : réglages de départ. `learned:provisoire` : ajustement à l'essai. `learned:validé` : ajustement conservé. `learned:retour` : retour aux réglages précédents. `file:…` : fichier que vous avez fourni. |
 | **Dernière adaptation** | La date du dernier ajustement mis à l'essai. `--` s'il n'y en a pas encore eu. |
-| **Afficher le diagnostic** / **Masquer le diagnostic** | Ajoute ou retire les quatre panneaux techniques, sur toutes vos cartes à la fois. Le chauffage n'en est pas modifié. |
 
 ---
 
