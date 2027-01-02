@@ -491,3 +491,14 @@ def test_the_guide_explains_every_field(lang, guide):
     assert not missing, missing
     pictures = re.findall(r"\]\((images/[^)]+)\)", page)
     assert len(pictures) == 8 and all(p.endswith(f"-{lang}.png") and (ROOT / "docs" / "equinox" / p).is_file() for p in pictures)
+
+
+def test_builtin_dashboard_is_plain_json():
+    """The built-in version for Equinox lists every section, without the switch of the custom file."""
+    board = builder.build_builtin()
+    assert [s["id"] for s in board["sections"]] == [s["id"] for s in dashboard()["sections"]]
+    text = json.dumps(board, ensure_ascii=False)
+    assert "floorpredict_view" not in text and "input_boolean" not in text
+    used = {board["title_key"]} | {v for n in walk(board["sections"]) for k, v in n.items() if k.endswith("_key") and isinstance(v, str)}
+    for texts in board["translations"].values():
+        assert set(texts) == used
