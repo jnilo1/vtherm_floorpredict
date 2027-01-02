@@ -427,7 +427,7 @@ def section_health() -> dict:
             ], columns=1),
             grid([
                 metric("learning.source", "Source du modèle", "Model source", "learning/model_source"),
-                metric("learning.last", "Dernière adaptation", "Last adaptation", "learning/last_adaptation/ts", format="datetime"),
+                metric("learning.last", "Dernière adaptation", "Last adaptation", "learning/last_adaptation/iso", format="datetime"),
             ], columns=2),
             note("health.note",
                  "La sonde envoie un message environ toutes les 30 min, parfois plus tôt ; la température est au centième de degré. Valeur de température : âge de la dernière valeur différente ; communication de la sonde : dernier message reçu (avec l'option « last seen » de VTherm, chaque message compte) ; une date de valeur inconnue suspend l'apprentissage. Un écart inhabituel entre le modèle et la mesure peut venir du soleil, d'une présence, d'une fenêtre ou du modèle lui-même. Apprentissage : au moins une prévision à 1 h comparée à la mesure ; après une adaptation ou une réinitialisation, le compte repart de zéro et le voyant reste orange environ 1 h 30.",
@@ -604,8 +604,8 @@ def section_model() -> dict:
             {"type": "layout_grid", "min_width": 200, "items": [
                 action("reset-learning", "actions.reset_learning", "Réinitialiser l'apprentissage", "Reset the learning", "mdi:school-outline",
                        "vtherm_floorpredict.reset_floorpredict_learning", "$climate_entity",
-                       "Oublier les multiplicateurs appris et le tampon d'apprentissage (retour à l'a priori déclaré) ? L'usage est consigné : il fait échouer l'épreuve d'autonomie.",
-                       "Forget the learned multipliers and the learning buffer (back to the declared prior)? The use is logged: it fails the autonomy test."),
+                       "Oublier les multiplicateurs appris et le tampon d'apprentissage (retour à l'a priori déclaré) ?",
+                       "Forget the learned multipliers and the learning buffer (back to the declared prior)?"),
                 action("reload-model", "actions.reload_model", "Recharger le modèle", "Reload the model", "mdi:file-refresh-outline",
                        "vtherm_floorpredict.reload_floorpredict_model", "$climate_entity",
                        "Relire le fichier de modèle 3R3C de ce thermostat ? La régulation continue ; l'observateur repart de la mesure.",

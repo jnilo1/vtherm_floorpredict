@@ -209,7 +209,9 @@ adaptation. They are recorded by the recorder.
 For a readable view of these values, an optional panel for the
 [Equinox](https://github.com/KipK/equinox) card is provided. Neither the card nor the panel is
 installed with FloorPredict: the card is installed separately, and the panel is one file to copy and one
-line to add to each card. See [docs/equinox](docs/equinox/README.md).
+line to add to each card. See [docs/equinox](docs/equinox/README.md) to install it,
+and [Understanding the panels](docs/equinox/panel.md) for a picture of each panel and the explanation of every
+field.
 
 ### If the room sensor stops reporting
 

@@ -13,6 +13,9 @@ Sans lui, le menu d'une tuile dont le thermostat utilise FloorPredict ne propose
 
 ## Ce qu'il montre
 
+**[Comprendre les panneaux](panel-fr.md)** : une image de chaque panneau et l'explication de chaque champ, en
+mots simples. En bref :
+
 **Vue standard**, pour les occupants de la maison :
 
 1. **Maintenant** : une phrase sur ce que fait le chauffage (chauffe et coupure prévue, dernier
@@ -21,8 +24,8 @@ Sans lui, le menu d'une tuile dont le thermostat utilise FloorPredict ne propose
    température extérieure.
 2. **24 heures** : graphe de la température mesurée, de la consigne et de la puissance ; nombre
    d'impulsions de chauffe et temps de chauffe sur la période.
-3. **Santé** : quatre voyants verts ou orange (modèle chargé et utilisé, sonde entendue récemment,
-   accord du modèle avec les mesures, adaptation active).
+3. **Santé** : des voyants verts ou orange (modèle chargé et utilisé, accord du modèle avec les
+   mesures, prévisions vérifiées, sonde entendue récemment) et l'état de l'apprentissage.
 
 **Vue debug**, quatre sections de plus : adaptation (multiplicateurs en service, décisions prises),
 états du modèle (températures estimées, dernière décision, pic prévu), prévisions et leurs erreurs,
@@ -33,7 +36,7 @@ Le panneau existe en français et en anglais et suit la langue de Home Assistant
 ## Installation
 
 La carte Equinox doit déjà être installée : FloorPredict ne l'installe pas. Suivez les instructions du
-[dépôt Equinox](https://github.com/KipK/equinox). Le panneau a été essayé avec Equinox 0.4.9.
+[dépôt Equinox](https://github.com/KipK/equinox). Le panneau a été essayé avec Equinox 0.5.7.
 
 1. Créez un interrupteur : *Paramètres → Appareils et services → Entrées → Créer une entrée →
    Interrupteur*, nommé « FloorPredict debug », pour que son entité soit `input_boolean.floorpredict_debug`.
