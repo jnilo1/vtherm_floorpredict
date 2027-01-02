@@ -13,7 +13,7 @@ Orchestrates the learning around the controller:
   forecasts are cancelled, the period is excluded from the buffer and from the
   episodes;
 * a rise of the air that the floor cannot explain (``external_heat.py``) is excluded too, from
-  its start to its end;
+  its start to its end; what was counted before it was recognised stays counted;
 * a proposal is computed on an immutable snapshot (off the event loop) and applied
   on the loop only if nothing changed meanwhile (generation counter, not heating,
   same conditions); it activates a provisional candidate, validated by the paired
@@ -159,6 +159,7 @@ class ModelManager:
         self.book, self.book_ref, self.pairs = self._book(), self._book(), PairedErrors()
         self.ref_model = self.ref_obs = None
         self.service = ServiceMonitor()
+        self.external = ExternalHeatWatch()
         self._apply_current(None)
 
     def reset_learning(self, now: float) -> None:
@@ -167,6 +168,7 @@ class ModelManager:
         self.ref_model = self.ref_obs = None
         self.ep = _new_episode()
         self.service = ServiceMonitor()
+        self.external = ExternalHeatWatch()
         self._apply_current(None)
         self._event(now, "learning_reset", tr("remise à zéro demandée (service)", "reset requested (service)"))
 
@@ -249,10 +251,11 @@ class ModelManager:
     def _watch_external_heat(self, obs_ts: float, t_air: float, previous_ts: float | None) -> None:
         """Exclude from the learning a rise that the floor cannot explain, back to its start."""
         w, buf = self.external, self.learner.buffer
-        if w.off_ts is None:
+        if w.off_ts is None or obs_ts <= w.off_ts:
             return
-        # the command is not enough: the safety of VTherm, the backup power or a relay kept closed
-        # may have heated the floor since the cut
+        # the command is not enough: the safety of VTherm or the backup power may have heated the
+        # floor since the cut (a relay kept closed: ``relay_mismatch``). A rise in progress goes on
+        # over an unknown period, such as a short restart
         if buf.on_seconds_known(w.off_ts, obs_ts) > CUT_FORECAST_MAX_ON_S or not (
                 w.active or buf.continuously_known(w.off_ts, obs_ts, CUT_FORECAST_GAP_TOL_S)):
             self._external_heat_stop(obs_ts)
@@ -273,10 +276,15 @@ class ModelManager:
             self._external_heat_end(obs_ts, start, top)
 
     def _external_heat_stop(self, ts: float) -> None:
-        """The floor heats, or its power is unknown: nothing more can be told about the rise."""
+        """The floor heats, or may have: nothing more can be told about the air."""
         start, top = self.external.start_ts, self.external.max_c
         if self.external.heating():
             self._external_heat_end(ts, start, top)
+
+    def relay_mismatch(self, start: float, end: float) -> None:
+        """The relay was seen closed under a 0 % command: the floor heated, by an unknown amount."""
+        self.learner.buffer.exclude(start, end, "relay_mismatch")
+        self._external_heat_stop(end)
 
     def _external_heat_end(self, ts: float, start: float, top: float) -> None:
         self._event(ts, "external_heat_end", tr(
@@ -907,7 +915,8 @@ class ModelManager:
         self.last_decision_ts = d.get("last_decision_ts")
         self.last_event_ts = d.get("last_event_ts")
         self.discarded_results = int(d.get("discarded_results", 0))
-        self.external.load(d.get("external_heat"))
+        # after a long stop the level of a rise in progress means nothing any more
+        self.external.load(d.get("external_heat") if thermal_state_kept else None)
         if prior_changed is None:
             self.service.load(d.get("service"))
         else:

@@ -401,18 +401,18 @@ of applied power, with their unknown portions and the excluded periods (stop, lo
 sensor, fallback, rise that the floor does not explain).
 
 **Rise that the floor does not explain.** A fire, a stove or strong sun warms the air without the floor.
-Once such a rise is recognised, its period is left out of the learning, of the forecast statistics
-and of the observed service. It is judged only while the floor is off and its power is known:
+Once such a rise is recognised, its period is left out of the learning, and the forecast statistics
+and the observed service stop until its end. What they had counted before is kept. It is judged only while the floor is off and its power is known:
 
 - in the 8 h after a cut, a reading is abnormal above the air at the cut + 4 times the forecast
   rise + 1 K. The factor 4 corresponds to a power doubled and capacities halved, the bounds of § 2.5.
   The period then starts at the cut;
-- later, a reading is abnormal when it exceeds by more than 0.5 K the lowest one seen since the end
-  of these 8 h. The period then starts at that lowest reading.
+- later, a reading is abnormal when it exceeds by more than 0.5 K the lowest one of the last 4 h,
+  the longest forecast horizon. The period then starts at that lowest reading.
 
-It ends when the air is back within 0.2 K of the level expected without that heat, or when the heating
-resumes. These bounds are wide, so that a room very different from the starting model still teaches
-something: a moderate rise, or one in a room that heats every few hours, is not recognised.
+It ends when the air is back within 0.2 K of the level expected without that heat, when the heating
+resumes, or after 24 h at the latest. These bounds are wide, so that a room very different from the starting model still teaches
+something: a moderate or slow rise, or one in a room that heats every few hours, is not recognised.
 The heating decisions, the safeguards, the state estimation and the alerts of § 7.4 do not change.
 
 Two patterns feed the qualification of the informative sequences.
@@ -575,5 +575,5 @@ indicators. It is limited to one consolidation per day.
 | Expiry of a candidate | 7 days | no |
 | Service band | ±0.3 K | no |
 | Rise not explained by the floor, within 8 h of a cut | 4 × forecast rise + 1 K | no |
-| Rise not explained by the floor, later | 0.5 K above the lowest reading | no |
-| End of that rise | 0.2 K | no |
+| Rise not explained by the floor, later | 0.5 K above the lowest reading of 4 h | no |
+| End of that rise | 0.2 K, 24 h at the latest | no |

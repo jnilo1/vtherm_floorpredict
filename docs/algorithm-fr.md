@@ -421,18 +421,18 @@ segments de puissance appliquée, avec leurs portions inconnues et les périodes
 délestage, sonde muette, repli, montée que le plancher n’explique pas).
 
 **Montée que le plancher n’explique pas.** Un feu, un poêle ou un fort soleil réchauffe l’air sans le
-plancher. Une fois cette montée reconnue, sa période est écartée de l’apprentissage, des statistiques de
-prévision et du service observé. Elle n’est jugée que plancher arrêté et puissance connue :
+plancher. Une fois cette montée reconnue, sa période est écartée de l’apprentissage ; les statistiques de
+prévision et le service observé s’interrompent jusqu’à sa fin. Ce qu’ils avaient déjà compté est gardé. Elle n’est jugée que plancher arrêté et puissance connue :
 
 - dans les 8 h qui suivent une coupure, un relevé est anormal au-dessus de l’air à la coupure
   + 4 fois la montée prévue + 1 K. Le facteur 4 correspond à une puissance doublée et à des
   capacités divisées par deux, les bornes du § 2.5. La période commence alors à la coupure ;
-- ensuite, un relevé est anormal s’il dépasse de plus de 0,5 K le plus bas relevé depuis la fin
-  de ces 8 h. La période commence alors à ce relevé le plus bas.
+- ensuite, un relevé est anormal s’il dépasse de plus de 0,5 K le plus bas relevé des 4 dernières
+  heures, le plus long horizon de prévision. La période commence alors à ce relevé le plus bas.
 
-Elle se termine quand l’air est revenu à 0,2 K du niveau attendu sans cette chaleur, ou à la reprise
-de la chauffe. Ces bornes sont larges, pour qu’une pièce très différente du modèle de départ serve encore
-à l’apprentissage : une montée modérée, ou dans une pièce qui chauffe toutes les quelques heures, n’est
+Elle se termine quand l’air est revenu à 0,2 K du niveau attendu sans cette chaleur, à la reprise
+de la chauffe, ou au plus tard après 24 h. Ces bornes sont larges, pour qu’une pièce très différente du modèle de départ serve encore
+à l’apprentissage : une montée modérée ou lente, ou dans une pièce qui chauffe toutes les quelques heures, n’est
 pas reconnue. Les décisions de chauffe, les protections, l’estimation de l’état et les alertes du § 7.4 ne
 changent pas.
 
@@ -605,5 +605,5 @@ au moins égaux sur les deux indicateurs. Il est limité à une consolidation pa
 | Expiration d'un candidat | 7 jours | non |
 | Bande de service | ±0,3 K | non |
 | Montée non expliquée par le plancher, dans les 8 h d'une coupure | 4 × montée prévue + 1 K | non |
-| Montée non expliquée par le plancher, ensuite | 0,5 K au-dessus du plus bas relevé | non |
-| Fin de cette montée | 0,2 K | non |
+| Montée non expliquée par le plancher, ensuite | 0,5 K au-dessus du plus bas relevé de 4 h | non |
+| Fin de cette montée | 0,2 K, au plus tard 24 h | non |

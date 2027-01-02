@@ -449,7 +449,7 @@ class FloorPredictAlgorithm:
         """The relay was seen closed while the applied power recorded from the receipts was 0 %: the window is
         excluded from the learning, nothing is invented about the energy."""
         if self.manager is not None:
-            self.manager.learner.buffer.exclude(start, max(end, start + 1.0), "relay_mismatch")
+            self.manager.relay_mismatch(start, max(end, start + 1.0))
             self.manager._event(end, "relay_mismatch", text)  # pylint: disable=protected-access
 
     def note_relay_event(self, ts: float, kind: str, text: str) -> None:

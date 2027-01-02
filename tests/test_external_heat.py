@@ -8,7 +8,7 @@ import pytest
 
 from floorpredict.algo import FloorPredictAlgorithm
 from floorpredict.controller import ControllerConfig
-from floorpredict.external_heat import FREE_RISE_S, MARGIN_C, ExternalHeatWatch
+from floorpredict.external_heat import FREE_RISE_S, MARGIN_C, MAX_S, RISE_WINDOW_S, ExternalHeatWatch
 from floorpredict.learning import LearningConfig
 from floorpredict.model import IDX_AIR, DiscreteModel, FloorModelParams
 
@@ -42,6 +42,38 @@ def test_later_the_air_is_judged_against_its_lowest_reading():
     assert w.start_ts == t + 1800 and w.level_c == 19.4  # back to the lowest reading
 
 
+def test_a_slow_rise_is_an_ordinary_one():
+    """Room left in frost: milder weather brings it up by several degrees over days."""
+    w = after_cut()
+    assert all(w.observe(T0 + FREE_RISE_S + h * HOUR, 10.0 + 0.1 * h) is None for h in range(1, 80))
+
+
+def test_lowest_reading_is_forgotten_after_the_window():
+    w = after_cut()
+    t = T0 + FREE_RISE_S + HOUR
+    w.observe(t, 19.0)
+    w.observe(t + HOUR, 19.3)
+    assert w.observe(t + RISE_WINDOW_S + 60, 19.7) is None
+    assert w.observe(t + RISE_WINDOW_S + 120, 19.85) == "started" and w.level_c == 19.3
+
+
+def test_a_rise_that_never_comes_back_is_closed():
+    w = after_cut()
+    t = T0 + FREE_RISE_S + HOUR
+    w.observe(t, 10.0)
+    assert w.observe(t + HOUR, 11.0) == "started"
+    assert w.observe(t + MAX_S, 11.0) == "continued"
+    assert w.observe(t + MAX_S + HOUR, 11.0) == "ended"
+    assert w.observe(t + MAX_S + 2 * HOUR, 11.1) is None
+
+
+def test_airing_after_a_fire_does_not_open_a_second_rise():
+    w = after_cut()
+    assert w.observe(T0 + HOUR, 21.5) == "started"
+    assert w.observe(T0 + 2 * HOUR, 17.0) == "ended"
+    assert w.observe(T0 + 8.1 * HOUR, 18.0) is None
+
+
 def test_end_when_the_air_is_back_then_a_new_rise_can_be_seen():
     w = after_cut()
     t = T0 + FREE_RISE_S
@@ -50,7 +82,8 @@ def test_end_when_the_air_is_back_then_a_new_rise_can_be_seen():
     assert w.observe(t + 1800, 23.0) == "continued" and w.max_c == 23.0
     assert w.observe(t + 2400, 19.65) == "continued"
     assert w.observe(t + 3000, 19.55) == "ended" and not w.active
-    assert w.observe(t + 3600, 20.2) == "started" and w.start_ts == t + 3000
+    assert w.observe(t + 3600, 19.5) is None
+    assert w.observe(t + 4200, 20.2) == "started" and w.start_ts == t + 3600
 
 
 def test_nothing_is_judged_while_the_floor_heats_or_without_a_forecast():
@@ -66,13 +99,18 @@ def test_nothing_is_judged_while_the_floor_heats_or_without_a_forecast():
 
 def test_saved_state_round_trip_and_damaged_states():
     w = after_cut()
-    w.observe(T0 + HOUR, 25.0)
+    w.observe(T0 + FREE_RISE_S + HOUR, 19.2)
+    w.observe(T0 + FREE_RISE_S + 2 * HOUR, 19.4)
+    r = ExternalHeatWatch()
+    r.load(json.loads(json.dumps(w.to_dict())))
+    assert r.lows == w.lows and len(r.lows) == 2
+    w.observe(T0 + FREE_RISE_S + 3 * HOUR, 25.0)
     d = json.loads(json.dumps(w.to_dict()))
     r = ExternalHeatWatch()
     r.load(d)
     assert r.to_dict() == w.to_dict() and r.active
     for bad in (None, [], {}, {**d, "off_ts": None}, {**d, "level_c": None}, {**d, "max_c": "x"}, {**d, "cut_c": math.nan},
-                {**d, "low_c": 1.0}, {**d, "start_ts": True}):
+                {**d, "lows": [[1.0]]}, {**d, "lows": None}, {**d, "start_ts": True}):
         r.load(bad)
         assert r.off_ts is None and not r.active
 
@@ -189,12 +227,42 @@ def test_unknown_power_is_not_judged():
 
 
 def test_floor_heated_behind_the_command_is_not_judged():
-    """Safety of VTherm, or a relay kept closed: the receipts tell it."""
+    """Safety of VTherm: the receipts tell it."""
     r = Room()
     r.until_cut()
     r.algo.on_command_receipt(Receipt(1.0))
     r.run(0.4, watts=12000.0)
-    assert r.kinds() == [] and r.manager.external.off_ts != T0
+    assert r.kinds() == [] and not r.manager.external.active
+
+
+def test_relay_seen_closed_stops_the_watch():
+    r = Room()
+    r.until_cut()
+    r.algo.note_relay_mismatch(r.t - 600.0, r.t, "relay closed")
+    assert r.manager.external.off_ts is None
+    assert r.manager.learner.buffer.excl[-1][2] == "relay_mismatch"
+
+
+def test_a_reading_dated_before_the_cut_keeps_the_watch():
+    r = Room()
+    r.until_cut()
+    w = r.manager.external
+    r.manager._watch_external_heat(w.off_ts - 1.0, 19.4, None)
+    assert w.off_ts is not None and w.cut_c is not None
+
+
+def test_learning_reset_or_long_stop_forgets_the_rise():
+    r = Room()
+    r.until_cut()
+    r.run(1)
+    r.run(3, watts=2500.0)
+    saved = json.loads(json.dumps(r.algo.save_state()))
+    r.manager.reset_learning(r.t)
+    assert not r.manager.external.active
+    r.t += 30 * HOUR
+    r.algo = r.make()
+    r.algo.load_state(saved)
+    assert r.manager.external.off_ts is None
 
 
 def test_restart_during_a_fire_goes_on_with_it():
