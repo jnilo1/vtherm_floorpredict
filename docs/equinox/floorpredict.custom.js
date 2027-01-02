@@ -232,7 +232,7 @@ const DASHBOARD = /* FLOORPREDICT-DASHBOARD-JSON-BEGIN */
       "model.params.title": "Paramètres effectifs (a priori × multiplicateurs, modèle équivalent)",
       "model.note": "Les capacités et conductances décrivent un modèle équivalent ajusté sur des mesures ; elles ne donnent ni une épaisseur de dalle ni une isolation. Les constantes de temps sont des modes du système couplé.",
       "actions.reset_learning": "Réinitialiser l'apprentissage",
-      "actions.reset_learning.confirm": "Oublier les multiplicateurs appris et le tampon d'apprentissage (retour à l'a priori déclaré) ? L'usage est consigné : il fait échouer l'épreuve d'autonomie.",
+      "actions.reset_learning.confirm": "Oublier les multiplicateurs appris et le tampon d'apprentissage (retour à l'a priori déclaré) ?",
       "actions.reload_model": "Recharger le modèle",
       "actions.reload_model.confirm": "Relire le fichier de modèle 3R3C de ce thermostat ? La régulation continue ; l'observateur repart de la mesure.",
       "actions.reset_state": "Réinitialiser l'état",
@@ -456,7 +456,7 @@ const DASHBOARD = /* FLOORPREDICT-DASHBOARD-JSON-BEGIN */
       "model.params.title": "Effective parameters (prior × multipliers, equivalent model)",
       "model.note": "Capacities and conductances describe an equivalent model fitted on readings; they give neither a slab thickness nor an insulation level. The time constants are modes of the coupled system.",
       "actions.reset_learning": "Reset the learning",
-      "actions.reset_learning.confirm": "Forget the learned multipliers and the learning buffer (back to the declared prior)? The use is logged: it fails the autonomy test.",
+      "actions.reset_learning.confirm": "Forget the learned multipliers and the learning buffer (back to the declared prior)?",
       "actions.reload_model": "Reload the model",
       "actions.reload_model.confirm": "Re-read the 3R3C model file of this thermostat? Regulation continues; the observer restarts from the reading.",
       "actions.reset_state": "Reset the state",
@@ -2084,7 +2084,7 @@ const DASHBOARD = /* FLOORPREDICT-DASHBOARD-JSON-BEGIN */
             {
               "label_key": "learning.last",
               "source": "diagnostic",
-              "path": "learning/last_adaptation/ts",
+              "path": "learning/last_adaptation/iso",
               "format": "datetime"
             }
           ],

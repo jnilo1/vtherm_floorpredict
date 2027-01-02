@@ -458,3 +458,36 @@ def test_now_names_the_plugin_and_its_running_version():
     tiles = [s for s in now["items"] if s["type"] == "value" and s["path"] == "plugin_version"]
     fr = dashboard()["translations"]["fr"]
     assert [fr[s["label_key"]] for s in tiles] == ["FloorPredict"]
+
+
+def test_dates_are_published_as_iso_strings():
+    """Equinox shows nothing for a ``datetime`` item whose value is not an ISO string."""
+    paths = {n["path"] for n in walk(dashboard()["sections"]) if n.get("format") == "datetime"}
+    seen = set()
+    for diag in SCENARIOS.values():
+        for path in paths:
+            value = read_path(diag, path.split("/"))
+            if value is MISSING or value is None:
+                continue
+            assert isinstance(value, str) and re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d", value), (path, value)
+            seen.add(path)
+    assert "learning/last_adaptation/iso" in seen
+
+
+@pytest.mark.parametrize("lang, guide", [("fr", "panel-fr.md"), ("en", "panel.md")])
+def test_the_guide_explains_every_field(lang, guide):
+    """Each field, section and status shown by the panel appears in the user guide, with its pictures."""
+    page = (ROOT / "docs" / "equinox" / guide).read_text(encoding="utf-8")
+    board = dashboard()
+    texts = board["translations"][lang]
+    keys = {v for n in walk(board["sections"]) for k, v in n.items() if k in ("label_key", "title_key") and isinstance(v, str)}
+    assert len(keys) > 60
+    missing = []
+    for key in sorted(keys):
+        # the three horizons of a forecast share one line of the guide
+        label = re.sub(r" (à|at) [124] h$", "", texts[key]) if key.startswith("fc.") else texts[key]
+        if f"**{label}" not in page and f"## {label}\n" not in page:
+            missing.append(label)
+    assert not missing, missing
+    pictures = re.findall(r"\]\((images/[^)]+)\)", page)
+    assert len(pictures) == 8 and all(p.endswith(f"-{lang}.png") and (ROOT / "docs" / "equinox" / p).is_file() for p in pictures)

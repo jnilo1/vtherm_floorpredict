@@ -11,6 +11,9 @@ Without it, the menu of a tile whose thermostat uses FloorPredict only offers «
 
 ## What it shows
 
+**[Understanding the panels](panel.md)**: a picture of each panel and the explanation of every field, in plain
+words. In short:
+
 **Standard view**, meant for the people living in the house:
 
 1. **Now**: one sentence on what the heating is doing (heating and expected cut, last cycle, stopped
@@ -18,8 +21,8 @@ Without it, the menu of a tile whose thermostat uses FloorPredict only offers «
    measured temperature, the setpoint, the power of the current cycle and the outdoor temperature.
 2. **24 hours**: graph of the measured temperature, the setpoint and the power; number of heating
    pulses and heating time over the period.
-3. **Health**: four green or orange lights (model loaded and used, sensor heard recently, model in
-   agreement with the measurements, adaptation active).
+3. **Health**: green or orange lights (model loaded and used, model in agreement with the
+   measurements, forecasts checked, sensor heard recently) and the learning status.
 
 **Debug view**, four more sections: adaptation (multipliers in service, decisions taken), model
 states (estimated temperatures, last decision, predicted peak), forecasts and their errors, model and
@@ -30,7 +33,7 @@ The panel is available in English and in French and follows the language of Home
 ## Installation
 
 The Equinox card must already be installed: FloorPredict does not install it. Follow the instructions of
-the [Equinox repository](https://github.com/KipK/equinox). The panel was tested with Equinox 0.4.9.
+the [Equinox repository](https://github.com/KipK/equinox). The panel was tested with Equinox 0.5.7.
 
 1. Create a toggle helper: *Settings → Devices & services → Helpers → Create helper → Toggle*,
    named « FloorPredict debug », so that its entity is `input_boolean.floorpredict_debug`. It switches between
@@ -74,7 +77,7 @@ Remove `additional_dashboards: custom` from the cards; the « Regulation » entr
 
 - The times shown are forecasts of the equivalent model at the last decision; they are refined at
   each cycle.
-- « Stopped, the room still rises » follows the predicted peak (at least 0.02 °C above the current
+- « Off, the air is still rising » follows the predicted peak (at least 0.02 °C above the current
   temperature).
 - The heating time over 24 hours is an equivalent duration at full power, computed from the power
   really applied. It is neither a relay-closed time nor a consumption.

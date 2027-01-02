@@ -948,6 +948,9 @@ class ModelManager:
 
     def diagnostics(self) -> dict:
         out = self.learner.diagnostics()
+        # Equinox reads a date only from an ISO string
+        last = out["last_adaptation"]
+        out["last_adaptation"] = {**last, "iso": iso_utc(last.get("ts"))}
         out.update({
             "model_source": self.source,
             "prior_source": self.prior_source,

@@ -16,7 +16,7 @@ reload_floorpredict_model:
 
 reset_floorpredict_learning:
   name: Reset FloorPredict learning
-  description: Forget the learned multipliers, the learning buffer and the frozen forecasts of a FloorPredict thermostat (back to the declared prior). Logged; using it to obtain a result fails the autonomy test.
+  description: Forget the learned multipliers, the learning buffer and the frozen forecasts of a FloorPredict thermostat (back to the declared prior).
   target:
     entity:
       integration: versatile_thermostat
