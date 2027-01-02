@@ -2,7 +2,7 @@
 
 <img src="custom_components/vtherm_floorpredict/brand/icon.png" alt="FloorPredict icon" width="96">
 
-[Version française](README-fr.md)
+🇫🇷 **Ce guide existe en français : [lire la version française](https://github.com/jnilo1/vtherm_floorpredict/blob/main/README-fr.md)**
 
 > ⭐ **Is this project useful to you? Please consider
 > [giving it a GitHub star](https://github.com/jnilo1/vtherm_floorpredict).** It
