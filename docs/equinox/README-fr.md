@@ -26,17 +26,13 @@ mots simples.
 Il faut FloorPredict 1.0.0 ou plus récent. Le panneau suit la langue de Home Assistant, en français et en
 anglais.
 
-## Si « Régulation » n'apparaît pas, ou si le panneau semble ancien
+## Si « Régulation » n'apparaît pas
 
 - Vérifiez que le thermostat utilise bien l'algorithme FloorPredict.
 - Rechargez la page par **Ctrl+F5** après une mise à jour d'Equinox : le navigateur garde l'ancienne carte en
   mémoire.
-- Regardez si la carte contient la ligne `additional_dashboards`. Avec `disabled`, le panneau est masqué.
-  Avec `custom`, Equinox affiche le fichier `www/equinox/dash/custom.js` de votre configuration à la place
-  du panneau intégré. Retirez la ligne dans les deux cas.
-- Si vous aviez copié `floorpredict.custom.js` à la main, retirez cette ligne de chaque carte. Vous pouvez
-  ensuite supprimer le fichier `custom.js` et l'interrupteur `input_boolean.floorpredict_debug`, s'ils ne
-  servent à rien d'autre.
+- Si la carte contient une ligne `additional_dashboards`, retirez-la : elle peut masquer ou remplacer le
+  panneau intégré.
 
 ## Ce qu'il montre
 

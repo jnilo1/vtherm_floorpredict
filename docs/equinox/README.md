@@ -26,15 +26,11 @@ words.
 FloorPredict 1.0.0 or later is required. The panel follows the language of Home Assistant, in English and in
 French.
 
-## If « Regulation » does not appear, or if the panel looks old
+## If « Regulation » does not appear
 
 - Check that the thermostat uses the FloorPredict algorithm.
 - Reload the page with **Ctrl+F5** after an update of Equinox: the browser keeps the former card in memory.
-- Look for an `additional_dashboards` line in the card. With `disabled`, the panel is hidden. With `custom`,
-  Equinox shows the file `www/equinox/dash/custom.js` of your configuration instead of the built-in panel.
-  Remove the line in both cases.
-- If you had copied `floorpredict.custom.js` by hand, remove this line from each card. You can then delete the
-  file `custom.js` and the toggle `input_boolean.floorpredict_debug`, if nothing else uses them.
+- If the card contains an `additional_dashboards` line, remove it: it can hide or replace the built-in panel.
 
 ## What it shows
 
