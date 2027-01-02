@@ -12,6 +12,8 @@ Orchestrates the learning around the controller:
 * OFF, load shedding and an unknown temperature are inactive periods: pending
   forecasts are cancelled, the period is excluded from the buffer and from the
   episodes;
+* a rise of the air that the floor cannot explain (``external_heat.py``) is excluded too, from
+  its start to its end;
 * a proposal is computed on an immutable snapshot (off the event loop) and applied
   on the loop only if nothing changed meanwhile (generation counter, not heating,
   same conditions); it activates a provisional candidate, validated by the paired
@@ -22,6 +24,7 @@ Orchestrates the learning around the controller:
 from __future__ import annotations
 
 from .controller import CUT_FORECAST_GAP_TOL_S, CUT_FORECAST_MAX_ON_S, iso_utc
+from .external_heat import ExternalHeatWatch
 from .forecasts import ForecastBook, PairedErrors, horizon_key
 from .learning import SEQ_IDLE_MAX_S, PRIOR_SOURCE, Learner, LearningConfig, LearningState, Multipliers, restitution_status
 from .model import PRIOR_VERSION, DiscreteModel, FloorModelParams
@@ -112,6 +115,8 @@ class ModelManager:
         # before the bump is stale and is discarded
         self.generation = 0
         self.events: list[dict] = []
+        # rise of the air that the floor does not explain (fire, sun): left out of the learning
+        self.external = ExternalHeatWatch()
         # observed service: current window, consolidated reference (return point), rolling window
         self.service = ServiceMonitor()
         self._apply_current(None)
@@ -215,12 +220,14 @@ class ModelManager:
                 self.ref_obs.assimilate(obs_ts, t_air, segs, u_hold, t_ext)
         # buffer first: the admissibility of the forecast windows is read from it
         buf = self.learner.buffer
+        previous_ts = buf.obs[-1][0] if buf.obs else None
         buf.add_obs(obs_ts, t_air)
         buf.add_ext(obs_ts, t_ext)
         if segs:
             buf.add_segments(segs)
         if self.inactive_kind is not None and self.last_event_ts is not None:
             buf.exclude(self.last_event_ts, obs_ts, self.inactive_kind)
+        self._watch_external_heat(obs_ts, t_air, previous_ts)
         # forecast checks and pairing on admissible windows only
         res_c = self.book.on_observation(obs_ts, t_air, self.controller.model, self._admissible)
         if self.ref_obs is not None:
@@ -234,10 +241,47 @@ class ModelManager:
         self._track_episode(obs_ts, {**ctx, "t_air": t_air})
         self._check_alerts(obs_ts, t_air, ctx)
         admissible = bool(ctx.get("hvac_heat", True)) and not ctx.get("shedding") and not ctx.get("stale") \
-            and self.inactive_kind is None and not self.warmup_active and not self.cooldown_active \
+            and self.inactive_kind is None and not self.external.active and not self.warmup_active and not self.cooldown_active \
             and self.controller.state.mode == "predictive"
         self.service.observe(obs_ts, t_air, ctx.get("setpoint"), admissible)
         return inn
+
+    def _watch_external_heat(self, obs_ts: float, t_air: float, previous_ts: float | None) -> None:
+        """Exclude from the learning a rise that the floor cannot explain, back to its start."""
+        w, buf = self.external, self.learner.buffer
+        if w.off_ts is None:
+            return
+        # the command is not enough: the safety of VTherm, the backup power or a relay kept closed
+        # may have heated the floor since the cut
+        if buf.on_seconds_known(w.off_ts, obs_ts) > CUT_FORECAST_MAX_ON_S or not (
+                w.active or buf.continuously_known(w.off_ts, obs_ts, CUT_FORECAST_GAP_TOL_S)):
+            self._external_heat_stop(obs_ts)
+            return
+        start, top = w.start_ts, w.max_c
+        status = w.observe(obs_ts, t_air)
+        if status is None:
+            return
+        if status == "started":
+            buf.exclude(w.start_ts, obs_ts, "external_heat")
+            self.ep["excluded"] = True
+            self._event(obs_ts, "external_heat", tr(
+                f"montée que le plancher n'explique pas, depuis {iso_utc(w.start_ts)} (air {num(t_air)}, attendu {num(w.level_c)}) : période écartée de l'apprentissage",
+                f"rise that the floor does not explain, since {iso_utc(w.start_ts)} (air {num(t_air)}, expected {num(w.level_c)}): period left out of the learning"))
+            return
+        buf.exclude(obs_ts if previous_ts is None else previous_ts, obs_ts, "external_heat")
+        if status == "ended":
+            self._external_heat_end(obs_ts, start, top)
+
+    def _external_heat_stop(self, ts: float) -> None:
+        """The floor heats, or its power is unknown: nothing more can be told about the rise."""
+        start, top = self.external.start_ts, self.external.max_c
+        if self.external.heating():
+            self._external_heat_end(ts, start, top)
+
+    def _external_heat_end(self, ts: float, start: float, top: float) -> None:
+        self._event(ts, "external_heat_end", tr(
+            f"fin de la montée que le plancher n'explique pas (début {iso_utc(start)}, maximum {num(top)})",
+            f"end of the rise that the floor does not explain (start {iso_utc(start)}, maximum {num(top)})"))
 
     def _track_episode(self, obs_ts: float, ctx: dict) -> None:
         ep, cfg, buf = self.ep, self.cfg, self.learner.buffer
@@ -472,6 +516,12 @@ class ModelManager:
         # episode tracking on transitions
         ep = self.ep
         heating = on_percent > 0.0
+        if heating:
+            self._external_heat_stop(ts)
+        elif ep["pulse_ts"] is not None and not ep["excluded"] and st.mode == "predictive" and buf.obs:
+            self.external.idle(ts, buf.obs[-1][1], st.last_peak_c)
+        else:
+            self.external.idle(ts)
         if heating and ep["pulse_ts"] is None:
             self.ep = ep = _new_episode()
             ep["pulse_ts"] = ts
@@ -822,6 +872,7 @@ class ModelManager:
             "episode": dict(self.ep),
             "discarded_results": self.discarded_results,
             "service": self.service.to_dict(),
+            "external_heat": self.external.to_dict(),
         }
 
     def load(self, d: dict | None, thermal_state_kept: bool, now: float, saved_at: float | None = None) -> None:
@@ -856,6 +907,7 @@ class ModelManager:
         self.last_decision_ts = d.get("last_decision_ts")
         self.last_event_ts = d.get("last_event_ts")
         self.discarded_results = int(d.get("discarded_results", 0))
+        self.external.load(d.get("external_heat"))
         if prior_changed is None:
             self.service.load(d.get("service"))
         else:
@@ -970,6 +1022,7 @@ class ModelManager:
             "last_compute_error": self.last_compute_error,
             "service": self.service.diagnostics(),
             "inactive": self.inactive_kind,
+            "external_heat": self.external.active,
             "events": list(self.events[-5:]),
         })
         return out

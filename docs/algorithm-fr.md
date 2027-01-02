@@ -418,7 +418,23 @@ l’apprentissage est celle du § 7.4.
 
 Un tampon glissant de 7 jours conserve les relevés horodatés, la température extérieure et les
 segments de puissance appliquée, avec leurs portions inconnues et les périodes exclues (arrêt,
-délestage, sonde muette, repli).
+délestage, sonde muette, repli, montée que le plancher n’explique pas).
+
+**Montée que le plancher n’explique pas.** Un feu, un poêle ou un fort soleil réchauffe l’air sans le
+plancher. Une fois cette montée reconnue, sa période est écartée de l’apprentissage, des statistiques de
+prévision et du service observé. Elle n’est jugée que plancher arrêté et puissance connue :
+
+- dans les 8 h qui suivent une coupure, un relevé est anormal au-dessus de l’air à la coupure
+  + 4 fois la montée prévue + 1 K. Le facteur 4 correspond à une puissance doublée et à des
+  capacités divisées par deux, les bornes du § 2.5. La période commence alors à la coupure ;
+- ensuite, un relevé est anormal s’il dépasse de plus de 0,5 K le plus bas relevé depuis la fin
+  de ces 8 h. La période commence alors à ce relevé le plus bas.
+
+Elle se termine quand l’air est revenu à 0,2 K du niveau attendu sans cette chaleur, ou à la reprise
+de la chauffe. Ces bornes sont larges, pour qu’une pièce très différente du modèle de départ serve encore
+à l’apprentissage : une montée modérée, ou dans une pièce qui chauffe toutes les quelques heures, n’est
+pas reconnue. Les décisions de chauffe, les protections, l’estimation de l’état et les alertes du § 7.4 ne
+changent pas.
 
 Deux motifs alimentent la qualification des séquences informatives.
 
@@ -526,7 +542,8 @@ au moins égaux sur les deux indicateurs. Il est limité à une consolidation pa
 
 - **Apports solaires et internes.** Ils peuvent produire une innovation de même signe
   sur plusieurs relevés. Une partie de cette innovation corrige les deux états internes,
-  ce qui peut biaiser la prévision suivante et influer sur l’adaptation.
+  ce qui peut biaiser la prévision suivante et influer sur l’adaptation. Seules les plus
+  fortes montées sont reconnues et écartées de l’apprentissage (§ 7.1).
 - **Extérieur tenu sur l’horizon.** La prévision ne prend pas en compte une évolution
   de la météo. L’erreur correspondante dépend de l’ampleur et du moment de la variation,
   des états initiaux et des chemins de transfert du modèle.
@@ -587,3 +604,6 @@ au moins égaux sur les deux indicateurs. Il est limité à une consolidation pa
 | Dégradation tolérée à un horizon | 0,02 K | non |
 | Expiration d'un candidat | 7 jours | non |
 | Bande de service | ±0,3 K | non |
+| Montée non expliquée par le plancher, dans les 8 h d'une coupure | 4 × montée prévue + 1 K | non |
+| Montée non expliquée par le plancher, ensuite | 0,5 K au-dessus du plus bas relevé | non |
+| Fin de cette montée | 0,2 K | non |
