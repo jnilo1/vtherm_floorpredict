@@ -1,6 +1,6 @@
 [project]
 name = "vtherm_floorpredict"
-version = "1.0.0"
+version = "1.0.1"
 description = "FloorPredict: predictive-cut regulator for underfloor heating, plugin for Versatile Thermostat"
 requires-python = ">=3.12"
 license = "Apache-2.0"

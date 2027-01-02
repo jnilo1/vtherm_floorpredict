@@ -47,5 +47,5 @@ The same suites run on GitHub for each pull request (`.github/workflows/`).
 - The texts shown to the user exist in French and in English, and so do the README and the documents
   in `docs/`: change both together. In the core, write them with `tr(fr, en)` (`texts.py`).
 - The Home Assistant layer derives from SmartPI: keep the notices at the top of its files and `NOTICE`.
-- After a change of version in `manifest.json`, regenerate the Equinox panel
-  (`python docs/equinox/build_custom_js.py`).
+- The Equinox panel is written by `docs/equinox/build_custom_js.py`. After a change, run it, then propose
+  the new `floorpredict.json` to Equinox: the users get it with an Equinox release.
